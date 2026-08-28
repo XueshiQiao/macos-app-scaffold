@@ -11,6 +11,20 @@
     If you need the SANDBOXED helper to talk to a sandboxed app via XPC, add
     a shared App Group container instead and route data through there. Pure
     Mach-service XPC across two sandboxes is constrained.
+
+    App Group ID naming on macOS (read before picking an identifier): use the
+    Team-ID-prefixed form — <TEAMID>.<bundle-id>, e.g. ABCDE12345.me.xueshi.myapp,
+    NOT the iOS-conventional group.<bundle-id>. On macOS 15 (Sequoia) and later,
+    an App Group with the group. prefix triggers the "…would like to access data
+    from other apps" TCC App Management prompt every time
+    containerURL(for:) is called or the shared container is written. For
+    Developer-ID-signed apps (DMG / Homebrew / Sparkle — no MAS provisioning
+    profile) the prompt fires again on every update, because the changed cdhash
+    invalidates the prior grant. Prefixing the App Group ID with the Team ID is
+    one of Apple's documented criteria for suppressing the prompt (the others
+    require Mac App Store, TestFlight on macOS 15.1+, or an embedded
+    provisioning profile). Use the SAME prefixed ID in the app entitlements
+    and this helper entitlements.
 -->
 <plist version="1.0">
 <dict>
